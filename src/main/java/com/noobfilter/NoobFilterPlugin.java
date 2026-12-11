@@ -223,23 +223,7 @@ public class NoobFilterPlugin extends Plugin
 		{
 			return false;
 		}
-		if (config.onlyInWilderness() && !isInWilderness())
-		{
-			return false;
-		}
 		return config.minFps() <= 0 || client.getFPS() >= config.minFps();
-	}
-
-	private boolean isInWilderness()
-	{
-		WorldPoint wp = client.getLocalPlayer().getWorldLocation();
-		if (wp == null)
-		{
-			return false;
-		}
-		int x = wp.getX();
-		int y = wp.getY();
-		return x >= 2944 && x <= 3391 && ((y >= 3523 && y <= 3967) || (y >= 9923 && y <= 10367));
 	}
 
 	boolean isInGrandExchange()

@@ -19,7 +19,6 @@ settings only.
 | - Model | Hide the character model of players below X |
 | Hide players whose note is X | Hide the name overlay and model of players whose note matches the text in "X (note)" (default `noob`, not case sensitive) |
 | Mute hidden players | Hides the public chat (chatbox and overhead text) of players hidden by any rule above. Private, Friends Chat and Clan messages are not touched. |
-| Active only in wilderness | The plugin does nothing outside the Wilderness |
 | Disable names in GE | No name overlays while you are in the Grand Exchange area |
 
 **Notes list** - enter players as `[username,note]`, separated by spaces or new

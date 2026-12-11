@@ -104,12 +104,6 @@ public interface NoobFilterConfig extends Config
 		return false;
 	}
 
-	@ConfigItem(keyName = "onlyInWilderness", name = "Active only in wilderness", description = "The plugin does nothing while you are outside the Wilderness", section = filtersSection, position = 6)
-	default boolean onlyInWilderness()
-	{
-		return false;
-	}
-
 	@ConfigItem(keyName = "disableInGe", name = "Disable names in GE", description = "Do not draw name overlays while you are in the Grand Exchange area", section = filtersSection, position = 7)
 	default boolean disableInGe()
 	{
