@@ -32,6 +32,8 @@ player's name.
 | Limit to X names | Only draws the first X names (off by default, X = 100) |
 | Minimum FPS | While your FPS is below this value the plugin pauses itself. 0 turns it off. |
 
+**Wilderness and PvP worlds:** nothing is hidden in the Wilderness or on PvP worlds (names, models and chat all stay visible). The notes labels still show.
+
 ## Testing locally
 
 Install JDK 11, then double-click `Launch Noob Filter.bat`. See

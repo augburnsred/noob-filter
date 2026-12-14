@@ -1,6 +1,8 @@
 package com.noobfilter;
 
 import com.google.inject.Provides;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -15,8 +17,12 @@ import net.runelite.api.GameState;
 import net.runelite.api.MessageNode;
 import net.runelite.api.Player;
 import net.runelite.api.Renderable;
+import net.runelite.api.WorldType;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.GameStateChanged;
+import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.VarbitID;
+import net.runelite.api.widgets.Widget;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.OverheadTextChanged;
 import net.runelite.api.events.ScriptCallbackEvent;
@@ -39,6 +45,8 @@ public class NoobFilterPlugin extends Plugin
 {
 	private static final Pattern ENTRY = Pattern.compile("\\[([^,\\]]+),([^\\]]*)]");
 	private static final int MAX_REMEMBERED_NAMES = 2000;
+	private static final Set<WorldType> PVP_WORLD_TYPES = EnumSet.of(
+		WorldType.PVP, WorldType.HIGH_RISK, WorldType.DEADMAN, WorldType.PVP_ARENA);
 
 	/** normalized names of players currently known to be hidden (client thread only) */
 	private final Set<String> hiddenNames = new HashSet<>();
@@ -169,7 +177,7 @@ public class NoobFilterPlugin extends Plugin
 
 	private boolean shouldMute(String rawName)
 	{
-		if (!config.muteHidden() || rawName == null || !isActive())
+		if (!config.muteHidden() || rawName == null || !isActive() || !isHidingAllowed())
 		{
 			return false;
 		}
@@ -226,6 +234,21 @@ public class NoobFilterPlugin extends Plugin
 		return config.minFps() <= 0 || client.getFPS() >= config.minFps();
 	}
 
+	/** Hiding (names, models, chat) is never applied in the Wilderness or on PvP worlds. */
+	private boolean isHidingAllowed()
+	{
+		if (!Collections.disjoint(client.getWorldType(), PVP_WORLD_TYPES))
+		{
+			return false;
+		}
+		if (client.getVarbitValue(VarbitID.INSIDE_WILDERNESS) == 1)
+		{
+			return false;
+		}
+		Widget indicator = client.getWidget(InterfaceID.PvpIcons.WILDERNESSLEVEL);
+		return indicator == null || indicator.isSelfHidden();
+	}
+
 	boolean isInGrandExchange()
 	{
 		WorldPoint wp = client.getLocalPlayer().getWorldLocation();
@@ -258,11 +281,19 @@ public class NoobFilterPlugin extends Plugin
 
 	boolean isNameHidden(Player player)
 	{
+		if (!isHidingAllowed())
+		{
+			return false;
+		}
 		return (config.hideBelowNames() && isBelowLevel(player)) || hasHiddenNote(player);
 	}
 
 	private boolean isModelHidden(Player player)
 	{
+		if (!isHidingAllowed())
+		{
+			return false;
+		}
 		return (config.hideBelowModels() && isBelowLevel(player)) || hasHiddenNote(player);
 	}
 
